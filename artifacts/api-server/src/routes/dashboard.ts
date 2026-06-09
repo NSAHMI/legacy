@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { invoicesTable, customersTable, ledgerTransactionsTable, accountsTable } from "@workspace/db";
-import { eq, sql, desc, gte, and } from "drizzle-orm";
+import { eq, sql, desc, and, inArray } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 const router = Router();
@@ -41,7 +41,7 @@ router.get("/summary", async (_req, res) => {
       const [expRow] = await db
         .select({ total: sql<number>`coalesce(sum(debit::numeric), 0)` })
         .from(ledgerTransactionsTable)
-        .where(sql`account_id = ANY(${expenseIds}::int[])`);
+        .where(inArray(ledgerTransactionsTable.accountId, expenseIds));
       totalExpenses = Number(expRow?.total ?? 0);
     }
 
