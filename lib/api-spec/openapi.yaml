@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ledgerly API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: dashboard
+    description: Dashboard and analytics
+  - name: customers
+    description: Customer management
+  - name: accounts
+    description: Chart of accounts
+  - name: invoices
+    description: Invoice management
+  - name: journals
+    description: Journal entries
+  - name: ledger
+    description: General ledger
+  - name: reports
+    description: Financial reports
+  - name: notifications
+    description: Notifications
+  - name: audit
+    description: Audit trail
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +44,707 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # Dashboard
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/revenue-trend:
+    get:
+      operationId: getRevenueTrend
+      tags: [dashboard]
+      summary: Get monthly revenue and expense trend (last 12 months)
+      responses:
+        "200":
+          description: Revenue trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendDataPoint"
+
+  /dashboard/recent-transactions:
+    get:
+      operationId: getRecentTransactions
+      tags: [dashboard]
+      summary: Get recent ledger transactions
+      responses:
+        "200":
+          description: Recent transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LedgerTransaction"
+
+  /dashboard/recent-invoices:
+    get:
+      operationId: getRecentInvoices
+      tags: [dashboard]
+      summary: Get recent invoices
+      responses:
+        "200":
+          description: Recent invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  /dashboard/invoice-status-breakdown:
+    get:
+      operationId: getInvoiceStatusBreakdown
+      tags: [dashboard]
+      summary: Get count and value of invoices by status
+      responses:
+        "200":
+          description: Invoice status breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InvoiceStatusCount"
+
+  # Customers
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List all customers
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      summary: Delete a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /customers/{id}/invoices:
+    get:
+      operationId: getCustomerInvoices
+      tags: [customers]
+      summary: Get all invoices for a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  # Chart of Accounts
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Account"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+    patch:
+      operationId: updateAccount
+      tags: [accounts]
+      summary: Update an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+
+  # Invoices
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List all invoices
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [invoices]
+      summary: Create an invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get an invoice with line items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvoiceDetail"
+    patch:
+      operationId: updateInvoice
+      tags: [invoices]
+      summary: Update an invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    delete:
+      operationId: deleteInvoice
+      tags: [invoices]
+      summary: Delete a draft invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /invoices/{id}/send:
+    post:
+      operationId: sendInvoice
+      tags: [invoices]
+      summary: Mark invoice as sent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}/mark-paid:
+    post:
+      operationId: markInvoicePaid
+      tags: [invoices]
+      summary: Mark invoice as paid (creates journal entry)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice paid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  # Journal Entries
+  /journals:
+    get:
+      operationId: listJournalEntries
+      tags: [journals]
+      summary: List all journal entries
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+    post:
+      operationId: createJournalEntry
+      tags: [journals]
+      summary: Create a manual journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journals/{id}:
+    get:
+      operationId: getJournalEntry
+      tags: [journals]
+      summary: Get a journal entry with lines
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntryDetail"
+
+  /journals/{id}/reverse:
+    post:
+      operationId: reverseJournalEntry
+      tags: [journals]
+      summary: Reverse a journal entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Reversed journal entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  # General Ledger
+  /ledger:
+    get:
+      operationId: listLedgerTransactions
+      tags: [ledger]
+      summary: List ledger transactions
+      parameters:
+        - name: accountId
+          in: query
+          schema:
+            type: integer
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ledger transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LedgerTransaction"
+
+  # Financial Reports
+  /reports/trial-balance:
+    get:
+      operationId: getTrialBalance
+      tags: [reports]
+      summary: Get trial balance
+      parameters:
+        - name: asOfDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Trial balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialBalance"
+
+  /reports/profit-loss:
+    get:
+      operationId: getProfitLoss
+      tags: [reports]
+      summary: Get profit and loss report
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: P&L report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitLoss"
+
+  /reports/balance-sheet:
+    get:
+      operationId: getBalanceSheet
+      tags: [reports]
+      summary: Get balance sheet
+      parameters:
+        - name: asOfDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Balance sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceSheet"
+
+  /reports/cash-flow:
+    get:
+      operationId: getCashFlow
+      tags: [reports]
+      summary: Get cash flow statement
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cash flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashFlow"
+
+  # Notifications
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  # Audit
+  /audit:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit trail
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+        - name: userId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +755,605 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, accountant, viewer]
+        createdAt:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalRevenue, totalExpenses, netProfit, cashBalance, outstandingInvoices, totalCustomers, overdueCount, overdueAmount]
+      properties:
+        totalRevenue:
+          type: number
+        totalExpenses:
+          type: number
+        netProfit:
+          type: number
+        cashBalance:
+          type: number
+        outstandingInvoices:
+          type: number
+        totalCustomers:
+          type: integer
+        overdueCount:
+          type: integer
+        overdueAmount:
+          type: number
+
+    TrendDataPoint:
+      type: object
+      required: [month, revenue, expenses, profit]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        expenses:
+          type: number
+        profit:
+          type: number
+
+    InvoiceStatusCount:
+      type: object
+      required: [status, count, total]
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+        total:
+          type: number
+
+    Customer:
+      type: object
+      required: [id, businessName, contactName, email]
+      properties:
+        id:
+          type: integer
+        businessName:
+          type: string
+        contactName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        taxNumber:
+          type: ["string", "null"]
+        totalInvoiced:
+          type: number
+        outstandingBalance:
+          type: number
+        createdAt:
+          type: string
+
+    CustomerInput:
+      type: object
+      required: [businessName, contactName, email]
+      properties:
+        businessName:
+          type: string
+        contactName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        taxNumber:
+          type: string
+
+    CustomerUpdate:
+      type: object
+      properties:
+        businessName:
+          type: string
+        contactName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        taxNumber:
+          type: string
+
+    Account:
+      type: object
+      required: [id, code, name, type, isActive, balance]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [asset, liability, equity, income, expense]
+        description:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        balance:
+          type: number
+        createdAt:
+          type: string
+
+    AccountInput:
+      type: object
+      required: [code, name, type]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [asset, liability, equity, income, expense]
+        description:
+          type: string
+
+    AccountUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [asset, liability, equity, income, expense]
+        description:
+          type: string
+        isActive:
+          type: boolean
+
+    InvoiceItem:
+      type: object
+      required: [id, description, quantity, unitPrice, amount]
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+        amount:
+          type: number
+
+    InvoiceItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+        quantity:
+          type: number
+        unitPrice:
+          type: number
+
+    Invoice:
+      type: object
+      required: [id, invoiceNumber, customerId, customerName, invoiceDate, dueDate, status, subtotal, tax, discount, grandTotal]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        subtotal:
+          type: number
+        tax:
+          type: number
+        discount:
+          type: number
+        grandTotal:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    InvoiceDetail:
+      type: object
+      required: [id, invoiceNumber, customerId, customerName, invoiceDate, dueDate, status, subtotal, tax, discount, grandTotal, items]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        subtotal:
+          type: number
+        tax:
+          type: number
+        discount:
+          type: number
+        grandTotal:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceItem"
+
+    InvoiceInput:
+      type: object
+      required: [customerId, invoiceDate, dueDate, items]
+      properties:
+        customerId:
+          type: integer
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        tax:
+          type: number
+        discount:
+          type: number
+        notes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InvoiceItemInput"
+
+    InvoiceUpdate:
+      type: object
+      properties:
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        tax:
+          type: number
+        discount:
+          type: number
+        notes:
+          type: string
+
+    JournalLine:
+      type: object
+      required: [id, accountId, accountName, debit, credit]
+      properties:
+        id:
+          type: integer
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        debit:
+          type: number
+        credit:
+          type: number
+
+    JournalLineInput:
+      type: object
+      required: [accountId, debit, credit]
+      properties:
+        accountId:
+          type: integer
+        debit:
+          type: number
+        credit:
+          type: number
+
+    JournalEntry:
+      type: object
+      required: [id, journalNumber, date, description, reference, totalDebit, totalCredit, isReversed]
+      properties:
+        id:
+          type: integer
+        journalNumber:
+          type: string
+        date:
+          type: string
+        description:
+          type: string
+        reference:
+          type: ["string", "null"]
+        totalDebit:
+          type: number
+        totalCredit:
+          type: number
+        isReversed:
+          type: boolean
+        reversalOfId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    JournalEntryDetail:
+      type: object
+      required: [id, journalNumber, date, description, reference, totalDebit, totalCredit, isReversed, lines]
+      properties:
+        id:
+          type: integer
+        journalNumber:
+          type: string
+        date:
+          type: string
+        description:
+          type: string
+        reference:
+          type: ["string", "null"]
+        totalDebit:
+          type: number
+        totalCredit:
+          type: number
+        isReversed:
+          type: boolean
+        reversalOfId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalLine"
+
+    JournalEntryInput:
+      type: object
+      required: [date, description, lines]
+      properties:
+        date:
+          type: string
+        description:
+          type: string
+        reference:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalLineInput"
+
+    LedgerTransaction:
+      type: object
+      required: [id, date, reference, description, accountId, accountName, debit, credit, runningBalance]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        reference:
+          type: string
+        description:
+          type: string
+        accountId:
+          type: integer
+        accountName:
+          type: string
+        debit:
+          type: number
+        credit:
+          type: number
+        runningBalance:
+          type: number
+
+    TrialBalanceRow:
+      type: object
+      required: [accountId, accountCode, accountName, accountType, debit, credit]
+      properties:
+        accountId:
+          type: integer
+        accountCode:
+          type: string
+        accountName:
+          type: string
+        accountType:
+          type: string
+        debit:
+          type: number
+        credit:
+          type: number
+
+    TrialBalance:
+      type: object
+      required: [asOfDate, rows, totalDebit, totalCredit, isBalanced]
+      properties:
+        asOfDate:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrialBalanceRow"
+        totalDebit:
+          type: number
+        totalCredit:
+          type: number
+        isBalanced:
+          type: boolean
+
+    ProfitLoss:
+      type: object
+      required: [startDate, endDate, revenue, expenses, netProfit, revenueItems, expenseItems]
+      properties:
+        startDate:
+          type: string
+        endDate:
+          type: string
+        revenue:
+          type: number
+        expenses:
+          type: number
+        netProfit:
+          type: number
+        revenueItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        expenseItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+
+    ReportLineItem:
+      type: object
+      required: [accountName, amount]
+      properties:
+        accountName:
+          type: string
+        amount:
+          type: number
+
+    BalanceSheet:
+      type: object
+      required: [asOfDate, assets, liabilities, equity, totalAssets, totalLiabilities, totalEquity]
+      properties:
+        asOfDate:
+          type: string
+        totalAssets:
+          type: number
+        totalLiabilities:
+          type: number
+        totalEquity:
+          type: number
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        liabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        equity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+
+    CashFlow:
+      type: object
+      required: [startDate, endDate, operating, investing, financing, netChange]
+      properties:
+        startDate:
+          type: string
+        endDate:
+          type: string
+        operating:
+          type: number
+        investing:
+          type: number
+        financing:
+          type: number
+        netChange:
+          type: number
+        operatingItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        investingItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+        financingItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportLineItem"
+
+    Notification:
+      type: object
+      required: [id, title, message, type, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [invoice_reminder, payment_reminder, system_alert, report_ready]
+        isRead:
+          type: boolean
+        referenceId:
+          type: ["integer", "null"]
+        referenceType:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AuditLog:
+      type: object
+      required: [id, userId, userName, action, entityType, entityId, ipAddress, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        ipAddress:
+          type: string
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string

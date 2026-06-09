@@ -1,0 +1,609 @@
+# LEDGERLY
+
+## Intelligent Accounting Information System for Small and Medium Enterprises (SMEs)
+
+---
+
+# PROJECT OVERVIEW
+
+Ledgerly is a modern web-based Accounting Information System (AIS) designed specifically for Small and Medium Enterprises (SMEs).
+
+The system automates bookkeeping, financial reporting, invoicing, customer management, and ledger management using standard double-entry accounting principles.
+
+The primary goal is to help SMEs manage their finances efficiently, reduce accounting errors, improve transparency, and generate real-time financial reports.
+
+The application must provide a modern, secure, scalable, and responsive experience suitable for startups, retail businesses, service providers, educational institutions, and growing enterprises.
+
+---
+
+# PROJECT OBJECTIVES
+
+The system must:
+
+* Automate bookkeeping processes.
+* Implement double-entry accounting.
+* Generate financial reports automatically.
+* Manage invoices and customers.
+* Track business income and expenses.
+* Maintain accounting integrity.
+* Provide secure authentication and authorization.
+* Deliver real-time financial insights.
+* Support future AI-powered financial forecasting.
+
+---
+
+# TARGET USERS
+
+## Business Owner
+
+Can:
+
+* View dashboard
+* Manage users
+* View reports
+* Approve transactions
+* Manage settings
+
+---
+
+## Accountant
+
+Can:
+
+* Create invoices
+* Record transactions
+* Manage chart of accounts
+* Generate reports
+
+---
+
+## Administrator
+
+Can:
+
+* Manage system configuration
+* Manage user roles
+* Monitor activity logs
+
+---
+
+## Viewer
+
+Can:
+
+* View dashboards
+* View reports
+* Cannot modify records
+
+---
+
+# CORE MODULES
+
+## 1. Authentication Module
+
+Features:
+
+* Login
+* Logout
+* Password reset
+* Session management
+* Role-based access control
+
+Roles:
+
+* Owner
+* Admin
+* Accountant
+* Viewer
+
+Security:
+
+* Password hashing using bcrypt
+* Secure HTTP-only cookies
+* Session expiration
+* Route protection
+
+---
+
+# 2. Dashboard Module
+
+Purpose:
+
+Provide a real-time overview of business performance.
+
+Display:
+
+* Total Revenue
+* Total Expenses
+* Net Profit
+* Cash Balance
+* Outstanding Invoices
+* Total Customers
+
+Charts:
+
+* Revenue Trend
+* Expense Trend
+* Profit Trend
+* Revenue vs Expenses
+* Cash Flow Analysis
+
+Widgets:
+
+* Recent Transactions
+* Recent Invoices
+* Top Customers
+
+---
+
+# 3. Customer Management Module
+
+Features:
+
+* Create customer
+* Update customer
+* Delete customer
+* Search customers
+* Customer transaction history
+
+Customer Fields:
+
+* Customer ID
+* Business Name
+* Contact Name
+* Email
+* Phone Number
+* Address
+* Tax Number
+
+---
+
+# 4. Chart of Accounts Module
+
+Purpose:
+
+Maintain accounting accounts used by the business.
+
+Account Types:
+
+## Assets
+
+Examples:
+
+* Cash
+* Bank
+* Inventory
+* Accounts Receivable
+
+## Liabilities
+
+Examples:
+
+* Loans
+* Accounts Payable
+
+## Equity
+
+Examples:
+
+* Owner Capital
+* Retained Earnings
+
+## Income
+
+Examples:
+
+* Sales Revenue
+* Service Revenue
+
+## Expenses
+
+Examples:
+
+* Rent Expense
+* Utility Expense
+* Salaries Expense
+
+Features:
+
+* Create account
+* Edit account
+* Disable account
+* View balances
+
+---
+
+# 5. Invoicing Module
+
+Features:
+
+* Create invoice
+* Edit invoice
+* Delete draft invoice
+* Print invoice
+* Download PDF invoice
+* Email invoice
+
+Invoice Fields:
+
+* Invoice Number
+* Customer
+* Invoice Date
+* Due Date
+* Status
+* Line Items
+* Subtotal
+* Tax
+* Discount
+* Grand Total
+
+Invoice Status:
+
+* Draft
+* Sent
+* Paid
+* Overdue
+* Cancelled
+
+---
+
+# 6. Accounting Engine
+
+This is the heart of Ledgerly.
+
+The system must automatically create journal entries whenever financial transactions occur.
+
+Examples:
+
+Invoice Generated:
+
+Debit:
+Accounts Receivable
+
+Credit:
+Sales Revenue
+
+Customer Payment:
+
+Debit:
+Cash
+
+Credit:
+Accounts Receivable
+
+Expense Payment:
+
+Debit:
+Expense Account
+
+Credit:
+Cash
+
+Rules:
+
+* Total Debits must equal Total Credits.
+* Transactions must be atomic.
+* Posting must occur within database transactions.
+
+---
+
+# 7. Journal Entry Module
+
+Features:
+
+* Create journal entry
+* View journal entry
+* Reverse journal entry
+* Audit journal entry
+
+Fields:
+
+* Journal Number
+* Date
+* Description
+* Posted By
+* Reference
+
+Journal Lines:
+
+* Account
+* Debit
+* Credit
+
+Validation:
+
+Total Debits = Total Credits
+
+---
+
+# 8. General Ledger Module
+
+Purpose:
+
+Store all accounting transactions.
+
+Features:
+
+* Ledger filtering
+* Search transactions
+* Date range filtering
+* Account-based filtering
+
+Display:
+
+* Date
+* Reference
+* Debit
+* Credit
+* Running Balance
+
+---
+
+# 9. Financial Reports Module
+
+Generate reports directly from ledger data.
+
+## Trial Balance
+
+Purpose:
+
+Verify accounting balance.
+
+Requirements:
+
+Total Debits = Total Credits
+
+---
+
+## Profit and Loss Report
+
+Displays:
+
+* Revenue
+* Expenses
+* Net Profit
+
+---
+
+## Balance Sheet
+
+Displays:
+
+Assets
+
+Liabilities
+
+Equity
+
+---
+
+## Cash Flow Report
+
+Displays:
+
+* Operating Activities
+* Investing Activities
+* Financing Activities
+
+---
+
+# 10. Notification Module
+
+Features:
+
+* Invoice reminders
+* Payment reminders
+* System alerts
+* Report generation alerts
+
+Channels:
+
+* In-app notifications
+* Email notifications
+
+---
+
+# 11. Audit Trail Module
+
+Purpose:
+
+Track all system activities.
+
+Store:
+
+* User
+* Action
+* Date
+* IP Address
+* Affected Record
+
+Examples:
+
+* User Login
+* Invoice Created
+* Invoice Updated
+* Account Modified
+
+---
+
+# DATABASE DESIGN
+
+Main Tables:
+
+Users
+
+Customers
+
+Accounts
+
+Invoices
+
+InvoiceItems
+
+JournalEntries
+
+JournalLines
+
+LedgerTransactions
+
+AuditLogs
+
+Notifications
+
+Settings
+
+Roles
+
+Permissions
+
+Sessions
+
+---
+
+# NON-FUNCTIONAL REQUIREMENTS
+
+## Performance
+
+* Dashboard loads in under 3 seconds.
+* Reports generated in under 5 seconds.
+
+---
+
+## Scalability
+
+Support:
+
+* 1,000+ customers
+* 100,000+ transactions
+
+---
+
+## Security
+
+Implement:
+
+* HTTPS
+* Password Hashing
+* Session Security
+* Input Validation
+* SQL Injection Protection
+* CSRF Protection
+* XSS Protection
+
+---
+
+## Reliability
+
+* Automatic backups
+* Error handling
+* Transaction rollback
+
+---
+
+# USER INTERFACE DESIGN
+
+Theme:
+
+Modern Glassmorphism
+
+Colors:
+
+Primary:
+#4F46E5
+
+Secondary:
+#06B6D4
+
+Success:
+#10B981
+
+Warning:
+#F59E0B
+
+Danger:
+#EF4444
+
+Background:
+Dark Gradient
+
+Style:
+
+* Clean
+* Professional
+* Financial Dashboard Inspired
+* Mobile Responsive
+
+---
+
+# TECHNOLOGY STACK
+
+Frontend:
+
+* Next.js 16
+* React 19
+* TypeScript
+* Tailwind CSS
+* Framer Motion
+
+Backend:
+
+* Next.js API Routes
+* TypeScript
+
+Database:
+
+* MySQL
+* XAMPP
+
+ORM:
+
+* Prisma ORM
+
+Authentication:
+
+* JWT
+* Secure Cookies
+
+Charts:
+
+* Recharts
+
+Icons:
+
+* Lucide React
+
+---
+
+# FUTURE AI FEATURES
+
+## Financial Forecasting
+
+Predict:
+
+* Revenue
+* Expenses
+* Cash Flow
+
+---
+
+## Expense Classification
+
+Automatically categorize expenses.
+
+---
+
+## Fraud Detection
+
+Identify unusual transactions.
+
+---
+
+## Business Insights
+
+Generate recommendations based on financial performance.
+
+---
+
+# PROJECT DELIVERABLE
+
+Build a production-ready Accounting Information System called Ledgerly that follows international double-entry accounting standards, provides real-time reporting, maintains complete financial integrity, and delivers a beautiful modern user experience optimized for SMEs.
